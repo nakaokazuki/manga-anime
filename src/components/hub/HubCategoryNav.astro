@@ -1,0 +1,44 @@
+---
+import type { HubCategoryCount } from '../../lib/hubCategories';
+
+interface Props {
+  categories: HubCategoryCount[];
+  /** スマホ用はメイン上、PC用はサイド */
+  layout?: 'mobile' | 'rail';
+}
+
+const { categories, layout = 'rail' } = Astro.props;
+---
+
+{
+  categories.length > 0 && (
+    <nav
+      class:list={['hub-category-nav', layout === 'mobile' && 'hub-category-nav--mobile']}
+      aria-label="記事の分類"
+    >
+      <p class="hub-category-nav-head">分類</p>
+      <ul class="hub-category-nav-list" role="list">
+        <li>
+          <button
+            type="button"
+            class="hub-category-nav-btn is-active"
+            data-hub-category=""
+            data-hub-category-btn
+          >
+            すべて
+          </button>
+        </li>
+        {
+          categories.map(({ tag, count }) => (
+            <li>
+              <button type="button" class="hub-category-nav-btn" data-hub-category={tag} data-hub-category-btn>
+                <span class="hub-category-nav-label">{tag}</span>
+                <span class="hub-category-nav-count">{count}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  )
+}

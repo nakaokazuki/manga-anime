@@ -1,0 +1,32 @@
+---
+import type { GuideListItem } from '../../lib/guides';
+
+interface Props {
+  items: GuideListItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length === 0 ? null : (
+<aside class="wiki-side-panel" data-rank-board>
+  <p class="wiki-side-panel-head">RANKING</p>
+  <p class="wiki-side-panel-sub">人気記事</p>
+  <div class="wiki-side-panel-body" role="region" aria-label="人気記事">
+    <ol class="wiki-rank-list">
+      {
+        items.map((item, i) => (
+          <li class="wiki-rank-item">
+            <span class="wiki-rank-num">{i + 1}</span>
+            <a href={item.href} class="wiki-rank-link">
+              {item.title}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</aside>
+  )
+}

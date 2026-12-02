@@ -1,0 +1,30 @@
+---
+interface Props {
+  /** 図の下キャプション（SEO・読者向け） */
+  caption?: string;
+  /** プレースホルダー内：どんなスクショ・画像を入れるか */
+  shotSpec: string;
+  /** phone = 縦スマホ画面想定 / desktop = PCブラウザ想定 */
+  variant?: 'phone' | 'desktop';
+}
+
+const { caption, shotSpec, variant = 'phone' } = Astro.props;
+---
+
+<figure class="wiki-proof-figure">
+  <div
+    class:list={[
+      'media-placeholder',
+      'media-placeholder--guide',
+      variant === 'desktop' && 'media-placeholder--guide-desktop',
+    ]}
+    role="img"
+    aria-label={shotSpec}
+  >
+    <div class="media-placeholder-guide-inner">
+      <p class="media-placeholder-guide-kicker">掲載予定の画像（プレースホルダー）</p>
+      <div class="media-placeholder-guide-spec">{shotSpec}</div>
+    </div>
+  </div>
+  {caption && <figcaption class="wiki-proof-caption">{caption}</figcaption>}
+</figure>

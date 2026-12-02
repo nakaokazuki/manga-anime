@@ -1,0 +1,152 @@
+---
+import '../styles/global.css';
+import {
+  SITE_NAME,
+  DEFAULT_GAME,
+  WIKI_BRAND_TITLE,
+  SITE_HEADER_SUB,
+  SITE_DEFAULT_DESCRIPTION,
+  GAME_LOGO_FILE,
+  GAME_LOGO_ALT,
+} from '../lib/constants';
+interface Props {
+  title: string;
+  description?: string;
+  /** ゲーム攻略 chrome を表示（Game8 風ヘッダー） */
+  wikiChrome?: boolean;
+  game?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'ブレイズクラウン（BLAZE CROWN）の非公式攻略・解説サイト',
+  wikiChrome = true,
+  game = DEFAULT_GAME,
+  noindex = false,
+} = Astro.props;
+const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+const gameLogoSrc = `/games/${game}/${GAME_LOGO_FILE}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const googleSiteVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#ffb11b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalURL} />
+    {
+      googleSiteVerification && (
+        <meta name="google-site-verification" content={googleSiteVerification} />
+      )
+    }
+    <title>{fullTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a href="#main" class="skip-link">本文へスキップ</a>
+
+    {
+      wikiChrome ? (
+        <header class="game-header-wrap sticky top-0 z-30 w-full">
+          <div class="game-header-top">
+            <div class="wiki-header-inner">
+              <a href="/" class="game-header-brand">
+                <img
+                  src={gameLogoSrc}
+                  width={180}
+                  height={72}
+                  alt={GAME_LOGO_ALT}
+                  class="game-header-logo"
+                  decoding="async"
+                />
+                <span class="game-header-text">
+                  <span class="game-header-title">{WIKI_BRAND_TITLE}</span>
+                  {SITE_HEADER_SUB ? <span class="game-header-sub">{SITE_HEADER_SUB}</span> : null}
+                </span>
+              </a>
+            </div>
+          </div>
+        </header>
+      ) : (
+        <header class="site-header sticky top-0 z-20">
+          <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <a href="/" class="site-brand">
+              {SITE_NAME}
+            </a>
+          </div>
+        </header>
+      )
+    }
+
+    <main id="main" class:list={['page-shell', wikiChrome && 'page-shell-wiki']}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner flex flex-wrap gap-x-5 gap-y-2">
+        <a href="/privacy/">プライバシー</a>
+        <a href="/about/">運営者情報</a>
+        <span>非公式ガイド</span>
+      </div>
+    </footer>
+    {
+      wikiChrome && (
+        <script is:inline>
+          {`(function () {
+            if ('scrollRestoration' in history) {
+              history.scrollRestoration = 'manual';
+            }
+
+            var HEADER_OFFSET = 72;
+
+            function scrollToHash() {
+              var hash = window.location.hash;
+              if (!hash) return false;
+              var el = document.querySelector(hash);
+              if (!el) return false;
+              var top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+              window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'auto' });
+              return true;
+            }
+
+            function onPageEnter() {
+              if (window.location.hash) {
+                var tries = 0;
+                (function retry() {
+                  scrollToHash();
+                  tries += 1;
+                  if (tries < 5) setTimeout(retry, tries * 100);
+                })();
+                return;
+              }
+              window.scrollTo(0, 0);
+            }
+
+            window.addEventListener('pageshow', function (ev) {
+              if (ev.persisted) onPageEnter();
+            });
+
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', onPageEnter);
+            } else {
+              onPageEnter();
+            }
+          })();`}
+        </script>
+      )
+    }
+  </body>
+</html>

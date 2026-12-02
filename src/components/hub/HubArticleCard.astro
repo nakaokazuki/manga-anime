@@ -1,0 +1,38 @@
+---
+import type { GuideListItem } from '../../lib/guides';
+import { guideCoverSrc } from '../../lib/guideCover';
+import { formatJaDate } from '../../lib/formatJaDate';
+
+interface Props {
+  item: GuideListItem;
+}
+
+const { item } = Astro.props;
+const cover = guideCoverSrc(item);
+const tagLabel = item.tags[0] ?? '制作ガイド';
+---
+
+<li class="hub-media-card-item" data-hub-tags={item.tags.join(',')}>
+  <article class="hub-media-card">
+    <a href={item.href} class="hub-media-card-link">
+      <div class="hub-media-card-thumb">
+        <img
+          src={cover}
+          alt=""
+          width="640"
+          height="360"
+          loading="lazy"
+          decoding="async"
+          class="hub-media-card-img"
+        />
+        <span class="hub-media-card-tag">{tagLabel}</span>
+      </div>
+      <div class="hub-media-card-body">
+        <time class="hub-media-card-date" datetime={item.publishedAt.toISOString()}>
+          {formatJaDate(item.publishedAt)}
+        </time>
+        <p class="hub-media-card-title">{item.title}</p>
+      </div>
+    </a>
+  </article>
+</li>

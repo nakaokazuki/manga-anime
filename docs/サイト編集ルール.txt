@@ -1,0 +1,10 @@
+# 攻略サイト雛形 — 編集メモ
+
+1. サイト名・タイトル: src/lib/constants.ts
+2. TOP 文面: content/games/{slug}/_meta.yaml の hubLead
+3. ロゴ: public/games/{slug}/logo.svg（GAME_LOGO_FILE で変更可）
+4. 攻略記事: content/games/{slug}/guides/*.mdx
+5. キャラ: data/characters.yaml + character-wiki.json
+6. 本番 URL: astro.config.mjs の site
+
+記事を書く前に frontmatter の型は src/content.config.ts を参照。

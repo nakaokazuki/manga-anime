@@ -1,0 +1,30 @@
+---
+import type { GuideListItem } from '../lib/guides';
+import SidebarRankBoard from '../components/layout/SidebarRankBoard.astro';
+import SidebarGuideList from '../components/layout/SidebarGuideList.astro';
+interface Props {
+  rankItems?: GuideListItem[];
+  guideItems?: GuideListItem[];
+  /** true のときサイドバーなし・1カラム（テンプレートTOP向け） */
+  minimal?: boolean;
+}
+
+const { rankItems = [], guideItems = [], minimal = false } = Astro.props;
+const showRank = rankItems.length > 0;
+const showGuideList = guideItems.length > 0;
+const showSidebar = !minimal && (showRank || showGuideList);
+---
+
+<div class:list={['wiki-layout', { 'wiki-layout--minimal': minimal }]}>
+  <div class="wiki-col-right wiki-col-right-stack">
+    <slot />
+  </div>
+  {
+    showSidebar && (
+      <div class="wiki-col-left wiki-col-left-stack">
+        {showRank && <SidebarRankBoard items={rankItems} />}
+        {showGuideList && <SidebarGuideList items={guideItems} />}
+      </div>
+    )
+  }
+</div>

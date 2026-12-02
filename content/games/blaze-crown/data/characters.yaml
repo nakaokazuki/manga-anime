@@ -1,0 +1,13 @@
+# キャラ一覧（空のテンプレート）
+# 例:
+#   - slug: example
+#     name: キャラ名
+#     roleType: 攻撃型
+#     availableFrom: 2026-01-01
+#     published: true
+#     rating: 未評価
+#     detail: 概要テキスト
+
+betaSchedule: {}
+
+characters: []

@@ -1,0 +1,131 @@
+---
+import { getGuidesSortedByUpdate, getPopularGuides } from '../../lib/guides';
+import { getHubCategories } from '../../lib/hubCategories';
+import HubArticleCard from './HubArticleCard.astro';
+import HubCategoryNav from './HubCategoryNav.astro';
+interface Props {
+  game: string;
+}
+
+const { game } = Astro.props;
+const guideItems = await getGuidesSortedByUpdate(game);
+const rankItems = await getPopularGuides(game, 5);
+const categories = getHubCategories(guideItems);
+const showRail = categories.length > 0 || rankItems.length > 0;
+---
+
+<div class="hub-media-page content-panel" data-hub-root>
+  <div class="hub-media-body">
+    <section id="section-guides" class="hub-media-main" aria-label="新着ガイド">
+      <HubCategoryNav categories={categories} layout="mobile" />
+      <h2 class="hub-media-list-heading" data-hub-filter-status hidden aria-live="polite" />
+      {
+        guideItems.length > 0 ? (
+          <ul class="hub-media-grid" role="list" data-hub-grid>
+            {guideItems.map((item) => (
+              <HubArticleCard item={item} />
+            ))}
+          </ul>
+        ) : null
+      }
+      <p class="hub-media-filter-empty" data-hub-filter-empty hidden>
+        この分類の記事はまだありません。
+      </p>
+    </section>
+
+    {
+      showRail && (
+        <aside class="hub-media-rail" aria-label="分類とランキング">
+          <HubCategoryNav categories={categories} layout="rail" />
+          {
+            rankItems.length > 0 && (
+              <div class="hub-media-rank-block">
+                <p class="hub-media-rail-head">RANKING</p>
+                <ol class="hub-media-rank-list">
+                  {rankItems.map((item) => (
+                    <li class="hub-media-rank-item">
+                      <a href={item.href} class="hub-media-rank-link">
+                        {item.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          }
+        </aside>
+      )
+    }
+  </div>
+</div>
+
+{
+  categories.length > 0 && guideItems.length > 0 && (
+    <script>
+      (() => {
+      const root = document.querySelector('[data-hub-root]');
+      if (!root) return;
+
+      const grid = root.querySelector('[data-hub-grid]');
+      const cards = root.querySelectorAll<HTMLElement>('[data-hub-tags]');
+      const buttons = root.querySelectorAll<HTMLButtonElement>('[data-hub-category-btn]');
+      const statusEl = root.querySelector<HTMLElement>('[data-hub-filter-status]');
+      const emptyEl = root.querySelector<HTMLElement>('[data-hub-filter-empty]');
+
+      const setActive = (tag: string) => {
+        buttons.forEach((btn) => {
+          const active = (btn.getAttribute('data-hub-category') ?? '') === tag;
+          btn.classList.toggle('is-active', active);
+        });
+      };
+
+      const applyFilter = (tag: string, pushUrl: boolean) => {
+        let visible = 0;
+        cards.forEach((card) => {
+          const tags = (card.getAttribute('data-hub-tags') ?? '').split(',').filter(Boolean);
+          const show = !tag || tags.includes(tag);
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        if (statusEl) {
+          if (tag) {
+            statusEl.textContent = `「${tag}」の記事一覧`;
+            statusEl.hidden = false;
+          } else {
+            statusEl.textContent = '';
+            statusEl.hidden = true;
+          }
+        }
+        if (emptyEl) {
+          emptyEl.hidden = !(tag && visible === 0);
+        }
+        if (grid instanceof HTMLElement) {
+          grid.hidden = tag !== '' && visible === 0;
+        }
+
+        setActive(tag);
+        if (pushUrl) {
+          const url = new URL(window.location.href);
+          if (tag) url.searchParams.set('tag', tag);
+          else url.searchParams.delete('tag');
+          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+        }
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyFilter(btn.getAttribute('data-hub-category') ?? '', true);
+        });
+      });
+
+      const initial = new URLSearchParams(window.location.search).get('tag') ?? '';
+      if (initial && [...buttons].some((b) => b.getAttribute('data-hub-category') === initial)) {
+        applyFilter(initial, false);
+      } else {
+        applyFilter('', false);
+      }
+      })();
+    </script>
+  )
+}

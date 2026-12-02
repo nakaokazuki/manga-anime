@@ -1,0 +1,26 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+
+// https://astro.build/config
+export default defineConfig({
+  site: 'https://example.com',
+  integrations: [
+    react(),
+    mdx(),
+    sitemap({
+      filter: (page) => {
+        if (page.includes('/search')) return false;
+        if (page.includes('/drafts/')) return false;
+        return true;
+      },
+    }),
+  ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

@@ -1,0 +1,17 @@
+---
+interface Props {
+  title?: string;
+  body?: string;
+}
+
+const { title = 'ご注意', body } = Astro.props;
+---
+
+{
+  body ? (
+    <div class="box26">
+      <span class="box-title">{title}</span>
+      <p class="m-0 text-[#666]">{body}</p>
+    </div>
+  ) : null
+}
